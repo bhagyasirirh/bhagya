@@ -1,0 +1,23 @@
+.login-card{width:min(100%,430px);text-align:center}
+.login-label{display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 8px;font-size:13px;font-weight:700;color:#4d6b57}
+.lang-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lang-chip{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 6px;border-radius:12px;border:1px solid #e3ebe1;background:#fbfdf9;color:#263d2d;font-weight:650;cursor:pointer}
+.lang-chip:hover{border-color:#77a77e;background:#f1f8ef}
+.lang-chip.on{background:#286c45;border-color:#286c45;color:#fff}
+.login-tabs{display:grid;grid-template-columns:1fr 1fr;margin:20px 0 14px;background:#eef4ec;border-radius:12px;padding:4px}
+.login-tabs button{padding:10px;border-radius:9px;font-weight:700;font-size:13px;color:#4d6b57;background:transparent;border:0;cursor:pointer}
+.login-tabs button.on{background:#fff;color:#246b45;box-shadow:0 2px 8px #274c2a18}
+.login-form{display:flex;flex-direction:column;gap:11px;text-align:left}
+.login-field{display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #e3ebe1;border-radius:12px;background:#fbfdf9;color:#6b8a74}
+.login-field:focus-within{border-color:#77a77e;background:#fff}
+.login-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:14px 0;font-size:15px;color:#21362a}
+.login-field .eye{border:0;background:transparent;color:#6b8a74;cursor:pointer;display:grid;place-items:center}
+.login-error{background:#fdf1ee;color:#a33a24;border:1px solid #f3d3cb;padding:10px 12px;border-radius:10px;font-size:13px}
+.login-submit{width:100%;padding:14px;font-size:15px;margin-top:4px;cursor:pointer}
+.login-submit:disabled{opacity:.6}
+.login-switch{margin:16px 0 0;font-size:13px;color:#4d6b57}
+.login-switch button{border:0;background:transparent;color:#246b45;font-weight:800;cursor:pointer;text-decoration:underline}
+.logout-fab{position:fixed;right:14px;bottom:14px;z-index:50;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1px solid #d8e5d5;background:#fff;color:#246b45;font-size:12px;font-weight:700;box-shadow:0 6px 20px #274c2a22;cursor:pointer}
+.logout-fab:hover{background:#f1f8ef}
+.lang-chip small{font-size:10px;opacity:.7;font-weight:600}
+@media(max-width:380px){.lang-chips{grid-template-columns:repeat(2,1fr)}}
