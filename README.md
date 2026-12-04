@@ -16,6 +16,8 @@ npm run dev
 5. Open the localhost URL printed in the terminal (usually http://localhost:5173).
 
 6. Link to open in mobile browser http://172.21.6.227:5173/ (connect the laptop and mobile device to same wifi)
+
+7. A 3D Circuit Simulator for the representation of our hardware working input (BHAGYA - 3D Circuit Simulator.html file)
 Production build:
 ```bash
 npm run build
