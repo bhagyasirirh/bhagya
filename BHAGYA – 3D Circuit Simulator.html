@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BHAGYA – 3D Circuit Simulator</title>
+<style>
+:root{--bg:#f3f6f1;--card:#fff;--ink:#1b2a21;--mut:#5d6f64;--line:#dbe4dc;--g:#246b45;--g2:#e3f2e8;--warn:#b7791f;--bad:#b23b3b;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1712;--card:#18231c;--ink:#e6f0e9;--mut:#93a89a;--line:#2a3a2f;--g:#5cc489;--g2:#1b3326;--warn:#e3ac4d;--bad:#ef8a8a;--on:#0b1a11;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1712;--card:#18231c;--ink:#e6f0e9;--mut:#93a89a;--line:#2a3a2f;--g:#5cc489;--g2:#1b3326;--warn:#e3ac4d;--bad:#ef8a8a;--on:#0b1a11;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}h1 small{font-weight:400;color:var(--mut);font-size:12px;margin-left:8px}
+.badge{background:var(--g2);color:var(--g);padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;margin-left:6px}
+main{display:grid;grid-template-columns:1fr 330px;gap:14px;padding:14px 18px;max-width:1300px;margin:auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:9px;cursor:pointer}
+button.p{background:var(--g);border-color:var(--g);color:var(--on);font-weight:700}
+button.on{outline:2px solid var(--g)}button:disabled{opacity:.5;cursor:wait}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.bar span{color:var(--mut);font-size:13px}
+#stage{height:430px;border-radius:14px;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 40%,#2b3a31,#080e0a);touch-action:none;cursor:grab}
+#stage canvas{display:block}
+#live{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#live div{background:rgba(0,0,0,.6);color:#9dffbd;font:12px ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:7px}
+#stage .tip{position:absolute;right:10px;bottom:8px;color:#8ca395;font-size:11px;pointer-events:none}
+.tabs{display:flex;gap:2px;margin-top:10px}.tabs button{border-radius:8px 8px 0 0;font-size:13px;padding:5px 14px}
+#term{background:#07100b;color:#7dffa8;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;height:170px;overflow:auto;padding:10px;white-space:pre-wrap;border-radius:0 10px 10px 10px}
+#code{display:none;background:#07100b;color:#cde8d6;font:11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:10px;overflow:auto;max-height:300px;margin-top:10px;white-space:pre}
+.phone{border:6px solid var(--ink);border-radius:30px;background:var(--bg);padding:12px;min-height:600px}
+.ph-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--g);margin-bottom:8px}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--mut);font-weight:600}.chip.ok{background:var(--g2);color:var(--g)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 10px}.tile small{color:var(--mut);font-size:11px}.tile b{font-size:19px;display:block}
+.sc{display:flex;align-items:center;gap:12px;margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.ring{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.adv{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:10px;padding:7px 10px;margin-top:7px;font-size:13px}.adv.w{border-left-color:var(--warn)}.adv.b{border-left-color:var(--bad)}.adv b{display:block}
+.cmp{width:100%;font-size:12px;border-collapse:collapse;margin-top:8px}.cmp td,.cmp th{padding:3px 2px;border-bottom:1px solid var(--line);text-align:left}
+.empty{color:var(--mut);text-align:center;padding:60px 10px;font-size:13px}.note{font-size:11px;color:var(--mut)}
+</style></head><body>
+<header><h1>🌱 BHAGYA <span class="badge">3D CIRCUIT SIMULATOR</span><small>ESP32 + pH, EC, moisture, temperature → BLE → phone</small></h1>
+<div class="bar" style="margin:0"><button class="p" id="sim">▶ Simulate</button><button id="all">⟳ Test all zones</button><button id="skb">&lt;/&gt; Sketch</button></div></header>
+<main>
+<section>
+ <div class="bar"><span>Soil sample:</span><span id="zb" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+ <div id="stage"><div id="live"></div><div class="tip">Drag to rotate · scroll to zoom</div></div>
+ <div id="code"></div>
+ <div class="tabs"><button id="t0" class="on">Serial monitor</button><button id="t1">Bluetooth</button></div>
+ <div id="term"></div>
+ <p class="note">Wiring: pH → GPIO34 · EC → GPIO35 · Moisture → GPIO32 · DS18B20 temperature → GPIO4 · all sensors on 3V3 and GND. Everything here is simulated; NPK is not in the prototype scope.</p>
+</section>
+<aside><div class="phone"><div class="ph-h"><span>🌱 BHAGYA app</span><span class="chip" id="chip">Not connected</span></div><div id="app"><div class="empty">Press <b>Simulate</b>.<br>The device will boot, pair over Bluetooth and send readings here.</div></div></div></aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>(Math.random()*2-1)*a;
+const ZONES=[{id:'A',n:'North Field',ph:6.4,ec:.8,m:38,t:28,c:0x6b4a2f},{id:'B',n:'East Field',ph:5.2,ec:.6,m:22,t:30,c:0x9a6b3c},{id:'C',n:'South Field',ph:7.9,ec:2.6,m:55,t:27,c:0xcfc4a8},{id:'D',n:'West Field',ph:6.8,ec:1.1,m:71,t:26,c:0x33241a}];
+/* ---------- 3D scene ---------- */
+const st=$('stage'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));st.appendChild(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.1,100);
+S.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,10,7);S.add(dl);
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o));
+const box=(w,h,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.set(x,y,z);S.add(m);return m};
+const cyl=(r,h,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),M(c,o));m.position.set(x,y,z);S.add(m);return m};
+function lab(t,x,y,z,w=2){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,8,256,48);g.fillStyle='#fff';g.font='bold 26px sans-serif';g.textAlign='center';g.fillText(t,128,42);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(w,w/4,1);s.position.set(x,y,z);S.add(s)}
+box(11.5,.2,10,0x1a241e,0,-.4,-2);                                  // table
+box(10,.3,3,0xf1ede2,0,0,0);box(9.6,.02,.1,0xdd3333,0,.17,-1.3);box(9.6,.02,.1,0x3366dd,0,.17,1.3); // breadboard + rails
+const holes=new THREE.InstancedMesh(new THREE.BoxGeometry(.07,.02,.07),M(0x555555),400),d=new THREE.Object3D();let hi=0;
+for(let r=0;r<10;r++)for(let c=0;c<40&&hi<400;c++){d.position.set(-4.8+c*.245,.16,(r<5?-1.0+r*.1:.45+(r-5)*.1));d.updateMatrix();holes.setMatrixAt(hi++,d.matrix)}S.add(holes);
+box(2.6,.08,1.1,0x151515,-3.4,.38,0);box(.9,.1,.7,0xbfc4c8,-3.1,.46,0,{metalness:.9,roughness:.3});box(.7,.02,.9,0xd6a700,-4.45,.43,0);lab('ESP32',-3.4,1.3,0,1.6);
+const eled=new THREE.Mesh(new THREE.SphereGeometry(.07,12,12),M(0x333333,{emissive:0x000000}));eled.position.set(-2.35,.5,-.3);S.add(eled);
+for(let i=0;i<15;i++){box(.06,.06,.06,0xd4af37,-4.55+i*.17,.3,.55);box(.06,.06,.06,0xd4af37,-4.55+i*.17,.3,-.55)}
+const SEN=[['pH',0x2f6fb5,0x3fa0ff,0xffd400],['EC',0x2e8b57,0x5cd68d,0xb36bff],['Moisture',0x222a30,0xcfd6da,0xff8c1a],['DS18B20 Temp',0x111111,0xc0c4c8,0x3be0c0]];
+const MX=[-1.0,.7,2.4,4.0],tips=[],cab=[],TY0=.95;
+SEN.forEach((s,i)=>{const x=MX[i];box(1.1,.08,.8,s[1],x,.42,-.2);box(.5,.12,.4,0x1a1a1a,x,.52,-.3);lab(s[0],x,1.45,-.2,i==3?1.9:1.4);
+ [0,1,2].forEach(k=>box(.06,.2,.06,0xd4af37,x-.3+k*.3,.34,.3));
+ const cols=[0xe03030,0x444444,s[3]];
+ [0,1,2].forEach(k=>{const px=-4.4+(i*3+k)*.17,hx=x-.3+k*.3,h=.95+i*.2+k*.05;
+  const cu=new THREE.CatmullRomCurve3([new THREE.Vector3(px,.4,.55),new THREE.Vector3(px,h,.65),new THREE.Vector3(hx,h,.55),new THREE.Vector3(hx,.38,.3)]);
+  S.add(new THREE.Mesh(new THREE.TubeGeometry(cu,24,.028,6),M(cols[k],{roughness:.4})))});
+ const t=cyl(i==2?.12:.07,.9,s[2],x,TY0,-3.8,{emissive:0x000000});tips.push(t);cab.push(null)});
+const tray=box(9.8,.5,2.8,0x6b4a2f,0,-.1,-3.8);box(10.2,.3,3.2,0x3a2c20,0,-.25,-3.8);lab('Soil sample',0,-.1+.9,-5.5,1.8);
+function cable(i,ty){if(cab[i]){S.remove(cab[i]);cab[i].geometry.dispose()}const x=MX[i];
+ const cu=new THREE.CatmullRomCurve3([new THREE.Vector3(x,.4,-.55),new THREE.Vector3(x,.9,-1.5),new THREE.Vector3(x,1.4,-2.8),new THREE.Vector3(x,ty+.45,-3.8)]);
+ cab[i]=new THREE.Mesh(new THREE.TubeGeometry(cu,24,.04,6),M(0x222222));S.add(cab[i])}
+tips.forEach((_,i)=>cable(i,TY0));
+const pkt=new THREE.Mesh(new THREE.SphereGeometry(.18,16,16),M(0x2f9bff,{emissive:0x2f9bff}));pkt.visible=false;S.add(pkt);
+let az=-.35,el=.62,dist=15.5,tgt=new THREE.Vector3(.2,0,-1.6),idle=0,drag=null,mood=0;
+function resize(){const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(st);resize();
+st.onpointerdown=e=>{drag=[e.clientX,e.clientY];idle=0;st.setPointerCapture(e.pointerId)};st.onpointerup=()=>drag=null;
+st.onpointermove=e=>{if(!drag)return;az-=(e.clientX-drag[0])*.007;el=Math.max(.15,Math.min(1.45,el+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]};
+st.onwheel=e=>{e.preventDefault();dist=Math.max(7,Math.min(26,dist+e.deltaY*.01))};
+(function loop(t){requestAnimationFrame(loop);idle++;if(idle>240)az+=.0012;
+ C.position.set(tgt.x+dist*Math.sin(az)*Math.cos(el),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(az)*Math.cos(el));C.lookAt(tgt);
+ if(mood==2)eled.material.emissive.setHex((t>>8)&1?0x2f9bff:0x001a33);R.render(S,C)})(0);
+function led(c,blink){mood=blink?2:1;eled.material.color.setHex(c);eled.material.emissive.setHex(c)}
+async function dip(down){const from=tips[0].position.y,to=down?.05:TY0;for(let k=1;k<=12;k++){const y=from+(to-from)*k/12;tips.forEach((t,i)=>{t.position.y=y;cable(i,y)});await sleep(40)}
+ tips.forEach(t=>t.material.emissive.setHex(down?0x1a4d2a:0))}
+async function fly(){pkt.visible=true;for(let k=0;k<=30;k++){const f=k/30;pkt.position.set(-3.4+f*12,.9+f*3,.2+f*2);pkt.scale.setScalar(1-f*.6);await sleep(25)}pkt.visible=false}
+/* ---------- logic ---------- */
+const L=['',''];let tab=0,on=false,conn=false,busy=false,sel='A',res={};
+function log(s,b){L[b?1:0]+=s+'\n';if(b)L[0]+=s+'\n';$('term').textContent=L[tab];$('term').scrollTop=1e9}
+function setTab(n){tab=n;$('t0').classList.toggle('on',!n);$('t1').classList.toggle('on',!!n);$('term').textContent=L[n];}
+$('t0').onclick=()=>setTab(0);$('t1').onclick=()=>setTab(1);
+function drawZ(){$('zb').innerHTML=ZONES.map(z=>`<button data-z="${z.id}" class="${sel==z.id?'on':''}" ${busy?'disabled':''}>${z.n}</button>`).join('');$('zb').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=b.dataset.z;tray.material.color.setHex(ZONES.find(z=>z.id==sel).c);drawZ()})}
+function live(v){$('live').innerHTML=v?`<div>pH ${v.ph.toFixed(2)}</div><div>EC ${v.ec.toFixed(2)} dS/m</div><div>Moist ${Math.round(v.m)}%</div><div>${v.t.toFixed(1)} °C</div>`:''}
+function score(r){let s=100;s-=r.ph<6?Math.min(40,(6-r.ph)*25):r.ph>7.5?Math.min(40,(r.ph-7.5)*25):0;s-=r.ec>1.5?Math.min(35,(r.ec-1.5)*25):0;s-=r.m<30?Math.min(25,(30-r.m)*1.5):r.m>65?Math.min(25,(r.m-65)*1.5):0;return Math.round(Math.max(5,s))}
+function advise(r){const a=[];
+ if(r.ph<5.5)a.push(['b','Soil is acidic','Add compost or vermicompost. Ask your agriculture officer whether lime is needed after a lab test.']);else if(r.ph>7.5)a.push(['w','Soil is slightly alkaline','Use organic matter; confirm any phosphorus need with a lab test.']);else a.push(['','pH is in a good range','Suitable for many crops. Keep adding compost each season.']);
+ if(r.ec>2)a.push(['b','High salt level','Flush with good-quality water, improve drainage, avoid extra potash (MOP) until retested.']);else if(r.ec>1.5)a.push(['w','Salt level rising','Check irrigation water and retest in 2 weeks.']);
+ if(r.m<25)a.push(['w','Soil is dry','Plan irrigation soon. Mulching helps hold moisture.']);else if(r.m>65)a.push(['w','Soil is very wet','Check drainage; delay fertilizer to avoid runoff loss.']);else a.push(['','Moisture is good','No irrigation needed right now.']);
+ const c=r.ph<5.5?['Ragi · ~100–120 days','Groundnut · ~100–120 days']:(r.ph>7.5||r.ec>2)?['Cotton · ~150–180 days','Jowar · ~100–120 days']:r.m>65?['Paddy · ~110–150 days']:['Maize · ~90–120 days','Ragi · ~100–120 days','Vegetables'];
+ a.push(['','Crops to consider',c.join('<br>')]);return a}
+function app(id){const z=ZONES.find(x=>x.id==id),r=res[id],s=score(r),k=Object.keys(res),col=s>=75?'var(--g)':s>=50?'var(--warn)':'var(--bad)',n=s>=75?'Healthy':s>=50?'Fair':'Needs care';
+ $('app').innerHTML=`<b>${z.n}</b><div class="tiles"><div class="tile"><small>Soil pH</small><b>${r.ph.toFixed(1)}</b></div><div class="tile"><small>EC (salt)</small><b>${r.ec.toFixed(1)}</b></div><div class="tile"><small>Moisture</small><b>${Math.round(r.m)}%</b></div><div class="tile"><small>Temperature</small><b>${Math.round(r.t)}°C</b></div></div>
+ <div class="sc"><div class="ring" style="--p:${s};--c:${col}"><span>${s}</span></div><div><b>Soil health: ${n}</b><br><small class="note">Score out of 100</small></div></div>
+ ${advise(r).map(a=>`<div class="adv ${a[0]}"><b>${a[1]}</b>${a[2]}</div>`).join('')}
+ ${k.length>1?`<table class="cmp"><tr><th>Zone</th><th>pH</th><th>EC</th><th>Moist</th><th>Score</th></tr>${k.map(i=>{const q=res[i];return `<tr><td>${ZONES.find(x=>x.id==i).n.split(' ')[0]}</td><td>${q.ph.toFixed(1)}</td><td>${q.ec.toFixed(1)}</td><td>${Math.round(q.m)}%</td><td><b>${score(q)}</b></td></tr>`}).join('')}</table>`:''}
+ <p class="note" style="margin-top:10px">Guidance only. Confirm big decisions with a lab test or agriculture expert.</p>`}
+async function boot(){log('ESP32 boot… BHAGYA firmware v1.0');led(0xe3ac4d,1);await sleep(500);log('[ADC] GPIO34 pH · GPIO35 EC · GPIO32 moisture OK');await sleep(300);log('[1-Wire] DS18B20 found on GPIO4');await sleep(300);
+ log('[BLE] advertising as "BHAGYA-01"',1);led(0x2f9bff,1);await sleep(700);log('[BLE] phone connected · notify enabled',1);conn=true;on=true;$('chip').textContent='● BLE connected';$('chip').classList.add('ok');led(0x3fe07a,0)}
+async function run(id){const z=ZONES.find(x=>x.id==id);tray.material.color.setHex(z.c);log(`\n[SAMPLE] ${z.n}: lowering probes…`);await dip(true);led(0xe3ac4d,1);
+ let v;for(let i=1;i<=8;i++){const k=1-i/8;v={ph:z.ph+rnd(.9*k),ec:z.ec+rnd(.5*k),m:z.m+rnd(8*k),t:z.t+rnd(2*k)};live(v);if(i%2==0)log(`  [ADC] pH ${(2.5+(v.ph-7)*.18).toFixed(2)}V  EC ${v.ec*420|0}mV  moist ${4095-v.m*28|0}raw  T ${v.t.toFixed(1)}C`);await sleep(300)}
+ v={ph:z.ph+rnd(.05),ec:z.ec+rnd(.03),m:z.m+rnd(1),t:z.t+rnd(.3)};live(v);
+ const js=`{"zone":"${id}","ph":${v.ph.toFixed(1)},"ec":${v.ec.toFixed(1)},"moist":${Math.round(v.m)},"temp":${Math.round(v.t)}}`;log('[BLE] notify → '+js,1);led(0x2f9bff,1);await fly();
+ res[id]=v;app(id);log('[PHONE] analysis done ✓',1);led(0x3fe07a,0);await dip(false)}
+async function sim(ids){if(busy)return;busy=true;$('sim').disabled=$('all').disabled=true;drawZ();if(!on)await boot();for(const id of ids){await run(id);if(ids.length>1)await sleep(900)}busy=false;$('sim').disabled=$('all').disabled=false;drawZ()}
+$('sim').onclick=()=>sim([sel]);$('all').onclick=()=>sim(ZONES.map(z=>z.id));
+$('skb').onclick=()=>{const c=$('code');c.style.display=c.style.display=='block'?'none':'block'};
+$('code').textContent=`// BHAGYA ESP32 sketch (illustrative – calibrate every sensor before field use)
+#include <BLEDevice.h>
+#include <BLE2902.h>
+#include <OneWire.h>
+#include <DallasTemperature.h>
+#define PH_PIN 34
+#define EC_PIN 35
+#define MOIST_PIN 32
+OneWire ow(4); DallasTemperature ds(&ow);
+BLECharacteristic *ch;
+
+float avg(int pin){ long s=0; for(int i=0;i<20;i++){ s+=analogRead(pin); delay(5);} return s/20.0; }
+
+void setup(){
+  Serial.begin(115200); ds.begin();
+  BLEDevice::init("BHAGYA-01");
+  BLEService *sv = BLEDevice::createServer()->createService("181A");
+  ch = sv->createCharacteristic("2A58", BLECharacteristic::PROPERTY_NOTIFY);
+  ch->addDescriptor(new BLE2902());
+  sv->start();
+  BLEDevice::getAdvertising()->addServiceUUID("181A");
+  BLEDevice::startAdvertising();
+}
+void loop(){
+  ds.requestTemperatures();
+  float t  = ds.getTempCByIndex(0);
+  float ph = 7 + (2.5 - avg(PH_PIN)*3.3/4095) / 0.18;   // calibration needed
+  float ec = avg(EC_PIN)*3.3/4095;                       // calibration needed
+  int   m  = map(avg(MOIST_PIN), 3000, 1200, 0, 100);    // dry/wet raw values
+  char buf[96];
+  snprintf(buf,96,"{\\"ph\\":%.1f,\\"ec\\":%.1f,\\"moist\\":%d,\\"temp\\":%.0f}",ph,ec,m,t);
+  Serial.println(buf);
+  ch->setValue(buf); ch->notify();
+  delay(2000);
+}`;
+tray.material.color.setHex(ZONES[0].c);drawZ();log('Circuit loaded: 17 parts. Press Simulate.');
+</script></body></html>
