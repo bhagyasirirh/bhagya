@@ -15,6 +15,7 @@ npm run dev
 
 5. Open the localhost URL printed in the terminal (usually http://localhost:5173).
 
+6. Link to open in mobile browser http://172.21.6.227:5173/ (connect the laptop and mobile device to same wifi)
 Production build:
 ```bash
 npm run build
